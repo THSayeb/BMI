@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>BMI Calculator</h1>
+        <p class="subtitle">Body Mass Index Calculator</p>
+        
+        <form id="bmiForm">
+            <div class="input-group">
+                <label for="weight">Weight (kg):</label>
+                <input type="number" id="weight" step="0.1" min="20" max="300" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="height">Height (cm):</label>
+                <input type="number" id="height" step="0.1" min="50" max="250" required>
+            </div>
+            
+            <button type="submit">Calculate BMI</button>
+            <a href="/map" class="map-btn">📍 Locate Yourself on Map</a>
+        </form>
+        
+        <div id="result" class="hidden">
+            <h2>Your BMI Result</h2>
+            <div class="bmi-circle">
+                <span id="bmiValue">0.0</span>
+            </div>
+            <p id="bmiCategory" class="category">Category</p>
+            <p id="bmiMessage">Health message will appear here</p>
+            
+            <div class="bmi-scale">
+                <div class="scale-item under">Underweight<br>&lt;18.5</div>
+                <div class="scale-item normal">Normal<br>18.5-24.9</div>
+                <div class="scale-item over">Overweight<br>25-29.9</div>
+                <div class="scale-item obese">Obese<br>≥30</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('bmiForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const weight = document.getElementById('weight').value;
+            const height = document.getElementById('height').value;
+            
+            fetch('/calculate', {
+                method: 'POST',
+                body: new URLSearchParams({
+                    'weight': weight,
+                    'height': height
+                }),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                document.getElementById('bmiValue').textContent = data.bmi;
+                document.getElementById('bmiCategory').textContent = data.category;
+                document.getElementById('bmiCategory').style.color = data.color;
+                
+                // Set circle color
+                const circle = document.querySelector('.bmi-circle');
+                circle.style.borderColor = data.color;
+                document.getElementById('bmiValue').style.color = data.color;
+                
+                // Health message
+                const messages = {
+                    "Underweight": "You may need to gain some weight for optimal health.",
+                    "Normal weight": "Great! You're in a healthy weight range.",
+                    "Overweight": "Consider some lifestyle changes for better health.",
+                    "Obese": "Consult a healthcare professional for guidance."
+                };
+                document.getElementById('bmiMessage').textContent = messages[data.category];
+                
+                // Show result
+                document.getElementById('result').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>

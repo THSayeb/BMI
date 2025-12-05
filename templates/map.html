@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locate Yourself - BMI Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .map-container {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📍 Locate Yourself on Map</h1>
+        <p>This feature would typically use Google Maps or OpenStreetMap API to show your location.</p>
+        <p>For this demo, we show a placeholder map.</p>
+        
+        <div class="map-container" id="map">
+            <!-- Map placeholder -->
+            <div style="width:100%;height:100%;background:#e0e0e0;display:flex;align-items:center;justify-content:center;">
+                <div style="text-align:center;">
+                    <h3>Map View</h3>
+                    <p>In a real application, this would display an interactive map</p>
+                    <p>You could mark BMI testing centers or health facilities near you</p>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <a href="/" class="btn">← Back to BMI Calculator</a>
+            <button onclick="getLocation()" class="btn">Get My Location</button>
+        </div>
+        
+        <div id="locationInfo" style="margin-top:20px;padding:15px;background:#f8f9fa;border-radius:5px;"></div>
+    </div>
+    
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition);
+            } else {
+                document.getElementById('locationInfo').innerHTML = "Geolocation is not supported by this browser.";
+            }
+        }
+        
+        function showPosition(position) {
+            const info = document.getElementById('locationInfo');
+            info.innerHTML = `
+                <h3>Your Location:</h3>
+                <p>Latitude: ${position.coords.latitude}</p>
+                <p>Longitude: ${position.coords.longitude}</p>
+                <p>Accuracy: ${position.coords.accuracy} meters</p>
+                <p><small>Note: This is a demo. In a real app, these coordinates would be used to display your position on a map.</small></p>
+            `;
+        }
+    </script>
+</body>
+</html>
